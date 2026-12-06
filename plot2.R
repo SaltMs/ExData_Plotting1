@@ -1,0 +1,22 @@
+data_file <- "household_power_consumption.txt"
+
+if (!file.exists(data_file)) {
+  data_url <- "https://archive.ics.uci.edu/static/public/235/individual%2Bhousehold%2Belectric%2Bpower%2Bconsumption.zip"
+  zip_file <- tempfile(fileext = ".zip")
+  download.file(data_url, zip_file, mode = "wb")
+  data_file <- unzip(zip_file, files = data_file, exdir = tempdir())
+}
+
+power <- read.csv(data_file, sep = ";", na.strings = c("?", ""))
+power <- subset(power, Date %in% c("1/2/2007", "2/2/2007"))
+
+datetime <- as.POSIXct(paste(power$Date, power$Time),
+                       format = "%d/%m/%Y %H:%M:%S", tz = "UTC")
+days <- as.POSIXct(c("2007-02-01", "2007-02-02", "2007-02-03"), tz = "UTC")
+day_labels <- c("Thu", "Fri", "Sat")
+
+png("plot2.png", width = 480, height = 480, bg = "white")
+plot(datetime, power$Global_active_power, type = "l",
+     xlab = "", ylab = "Global Active Power (kilowatts)", xaxt = "n")
+axis(1, at = days, labels = day_labels)
+dev.off()
